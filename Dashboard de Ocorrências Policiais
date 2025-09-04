@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Ocorrências Policiais</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-title {
+            color: #2c3e50;
+            font-size: 1.8rem;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            color: #34495e;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px 15px;
+            border: 2px solid #ecf0f1;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #3498db;
+            background: white;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.2);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            margin-left: 10px;
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            margin-left: 10px;
+        }
+
+        .records-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .records-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .records-count {
+            background: #3498db;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .delete-btn:hover {
+            background: #c0392b;
+            transform: scale(1.05);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+            padding: 40px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #3498db;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚔 Dashboard de Ocorrências</h1>
+            <p>Sistema de Registro e Controle de Atividades Policiais</p>
+        </div>
+
+        <div class="content">
+            <!-- Estatísticas -->
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalRecords">0</div>
+                    <div class="stat-label">Total de Registros</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalAbordados">0</div>
+                    <div class="stat-label">Total Abordados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalVeiculos">0</div>
+                    <div class="stat-label">Veículos Vistoriados</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalPresos">0</div>
+                    <div class="stat-label">Pessoas Presas</div>
+                </div>
+            </div>
+
+            <!-- Formulário -->
+            <div class="form-section">
+                <h2 class="form-title">Cadastrar Nova Ocorrência</h2>
+                <form id="ocorrenciaForm">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="nome">Nome do Agente:</label>
+                            <input type="text" id="nome" name="nome" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="re">RE (Registro de Efetivo):</label>
+                            <input type="text" id="re" name="re" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="data">Data:</label>
+                            <input type="date" id="data" name="data" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="abordados">Número de Abordados:</label>
+                            <input type="number" id="abordados" name="abordados" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="veiculos">Veículos Vistoriados:</label>
+                            <input type="number" id="veiculos" name="veiculos" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="presos">Pessoas Presas:</label>
+                            <input type="number" id="presos" name="presos" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bopm">BOPM:</label>
+                            <input type="number" id="bopm" name="bopm" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="bopc">BOPC:</label>
+                            <input type="number" id="bopc" name="bopc" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ait">AIT:</label>
+                            <input type="number" id="ait" name="ait" min="0" required>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <button type="submit" class="btn">Cadastrar Ocorrência</button>
+                        <button type="button" class="btn btn-export" onclick="exportarDados()">Exportar CSV</button>
+                        <button type="button" class="btn btn-clear" onclick="limparDados()">Limpar Todos</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabela de Registros -->
+            <div class="records-section">
+                <div class="records-header">
+                    <h2 class="form-title">Registros de Ocorrências</h2>
+                    <div class="records-count" id="recordsCount">0 registros</div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>RE</th>
+                                <th>Data</th>
+                                <th>Abordados</th>
+                                <th>Veículos</th>
+                                <th>Presos</th>
+                                <th>BOPM</th>
+                                <th>BOPC</th>
+                                <th>AIT</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaCorpo">
+                            <tr>
+                                <td colspan="10" class="empty-state">
+                                    Nenhuma ocorrência cadastrada ainda. Use o formulário acima para adicionar registros.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Array para armazenar os dados na memória
+        let ocorrencias = [];
+
+        // Definir data atual como padrão
+        document.getElementById('data').valueAsDate = new Date();
+
+        // Função para adicionar nova ocorrência
+        document.getElementById('ocorrenciaForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const novaOcorrencia = {
+                id: Date.now(), // ID único baseado no timestamp
+                nome: formData.get('nome'),
+                re: formData.get('re'),
+                data: formData.get('data'),
+                abordados: parseInt(formData.get('abordados')),
+                veiculos: parseInt(formData.get('veiculos')),
+                presos: parseInt(formData.get('presos')),
+                bopm: parseInt(formData.get('bopm')),
+                bopc: parseInt(formData.get('bopc')),
+                ait: parseInt(formData.get('ait'))
+            };
+
+            ocorrencias.push(novaOcorrencia);
+            atualizarTabela();
+            atualizarEstatisticas();
+            e.target.reset();
+            document.getElementById('data').valueAsDate = new Date();
+            
+            // Feedback visual
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.textContent;
+            btn.textContent = 'Cadastrado!';
+            btn.style.background = '#27ae60';
+            setTimeout(() => {
+                btn.textContent = originalText;
+                btn.style.background = '';
+            }, 1500);
+        });
+
+        // Função para atualizar a tabela
+        function atualizarTabela() {
+            const tbody = document.getElementById('tabelaCorpo');
+            
+            if (ocorrencias.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" class="empty-state">
+                            Nenhuma ocorrência cadastrada ainda. Use o formulário acima para adicionar registros.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                tbody.innerHTML = ocorrencias.map(ocorrencia => `
+                    <tr>
+                        <td>${ocorrencia.nome}</td>
+                        <td>${ocorrencia.re}</td>
+                        <td>${new Date(ocorrencia.data).toLocaleDateString('pt-BR')}</td>
+                        <td>${ocorrencia.abordados}</td>
+                        <td>${ocorrencia.veiculos}</td>
+                        <td>${ocorrencia.presos}</td>
+                        <td>${ocorrencia.bopm}</td>
+                        <td>${ocorrencia.bopc}</td>
+                        <td>${ocorrencia.ait}</td>
+                        <td>
+                            <button class="delete-btn" onclick="excluirOcorrencia(${ocorrencia.id})">
+                                Excluir
+                            </button>
+                        </td>
+                    </tr>
+                `).join('');
+            }
+            
+            document.getElementById('recordsCount').textContent = `${ocorrencias.length} registro${ocorrencias.length !== 1 ? 's' : ''}`;
+        }
+
+        // Função para atualizar estatísticas
+        function atualizarEstatisticas() {
+            const totalRecords = ocorrencias.length;
+            const totalAbordados = ocorrencias.reduce((sum, o) => sum + o.abordados, 0);
+            const totalVeiculos = ocorrencias.reduce((sum, o) => sum + o.veiculos, 0);
+            const totalPresos = ocorrencias.reduce((sum, o) => sum + o.presos, 0);
+
+            document.getElementById('totalRecords').textContent = totalRecords;
+            document.getElementById('totalAbordados').textContent = totalAbordados;
+            document.getElementById('totalVeiculos').textContent = totalVeiculos;
+            document.getElementById('totalPresos').textContent = totalPresos;
+        }
+
+        // Função para excluir ocorrência
+        function excluirOcorrencia(id) {
+            if (confirm('Tem certeza que deseja excluir esta ocorrência?')) {
+                ocorrencias = ocorrencias.filter(o => o.id !== id);
+                atualizarTabela();
+                atualizarEstatisticas();
+            }
+        }
+
+        // Função para exportar dados em CSV
+        function exportarDados() {
+            if (ocorrencias.length === 0) {
+                alert('Não há dados para exportar!');
+                return;
+            }
+
+            const headers = ['Nome', 'RE', 'Data', 'Abordados', 'Veículos Vistoriados', 'Pessoas Presas', 'BOPM', 'BOPC', 'AIT'];
+            const csvContent = [
+                headers.join(','),
+                ...ocorrencias.map(o => [
+                    `"${o.nome}"`,
+                    `"${o.re}"`,
+                    o.data,
+                    o.abordados,
+                    o.veiculos,
+                    o.presos,
+                    o.bopm,
+                    o.bopc,
+                    o.ait
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `ocorrencias_${new Date().toISOString().split('T')[0]}.csv`;
+            link.click();
+        }
+
+        // Função para limpar todos os dados
+        function limparDados() {
+            if (confirm('Tem certeza que deseja excluir TODOS os registros? Esta ação não pode ser desfeita!')) {
+                ocorrencias = [];
+                atualizarTabela();
+                atualizarEstatisticas();
+            }
+        }
+
+        // Inicializar estatísticas
+        atualizarEstatisticas();
+    </script>
+</body>
+</html>
